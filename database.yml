@@ -1,0 +1,8 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  host: db # O nome do serviço do banco de dados no seu docker-compose.yml
+  username: postgres # O usuário que você definiu para o Postgres
+  password: <%= ENV.fetch("POSTGRES_PASSWORD") { "sua_senha_aqui" } %>
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  
