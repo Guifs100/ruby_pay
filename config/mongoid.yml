@@ -1,0 +1,6 @@
+development:
+  clients:
+    default:
+      uri: <%= ENV.fetch("MONGO_URI", "mongodb://mongo:27017/ruby_pay_development") %>
+      options:
+        server_selection_timeout: 5

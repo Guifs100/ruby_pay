@@ -1,26 +1,46 @@
 services:
+  # --- BANCO RELACIONAL ---
   db:
     image: postgres:16-alpine
+    container_name: ruby_pay_postgres
     volumes:
       - postgres_data:/var/lib/postgresql/data
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: password
+      POSTGRES_DB: ruby_pay_development
     ports:
       - "5432:5432"
 
+  # --- BANCO NOSQL ---
+  mongo:
+    image: mongo:latest
+    container_name: ruby_pay_mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: ruby_pay_development
+    volumes:
+      - mongo_data:/data/db
+
+  # --- APLICAÇÃO RAILS ---
   web:
     build: .
+    container_name: ruby_pay_web
     command: bundle exec rails s -p 3000 -b '0.0.0.0'
     volumes:
-      - .:/app
+      - .:/rails
     ports:
       - "3000:3000"
     depends_on:
       - db
+      - mongo
     environment:
-      DATABASE_URL: postgres://postgres:password@db:5432/paycraft_development
+      DATABASE_URL: postgres://postgres:password@db:5432/ruby_pay_development
+      MONGO_URI: mongodb://mongo:27017/ruby_pay_development
       RAILS_ENV: development
 
 volumes:
   postgres_data:
+  mongo_data:
